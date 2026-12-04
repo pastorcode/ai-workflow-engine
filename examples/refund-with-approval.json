@@ -1,0 +1,15 @@
+{
+  "name": "Refund request with human approval",
+  "description": "Refunds above a threshold pause for a human; the payout call goes through a flaky partner API with retries.",
+  "trigger": { "type": "webhook" },
+  "steps": [
+    { "id": "check_amount", "type": "condition", "config": { "left": "{{trigger.body.amount}}", "op": "gt", "right": 50000, "onTrue": "approve", "onFalse": "payout" } },
+    { "id": "approve", "type": "approval", "config": { "message": "Refund of NGN {{trigger.body.amount}} to {{trigger.body.customer}} needs approval" }, "next": "payout" },
+    {
+      "id": "payout", "type": "http",
+      "config": { "method": "POST", "url": "http://localhost:3000/sandbox/flaky/{{trigger.body.reference}}/2", "body": { "reference": "{{trigger.body.reference}}", "amount": "{{trigger.body.amount}}" } },
+      "retry": { "maxAttempts": 4, "backoffMs": 100 }, "next": "notify"
+    },
+    { "id": "notify", "type": "http", "config": { "method": "POST", "url": "http://localhost:3000/sandbox/inbox/customer-notifications", "body": { "to": "{{trigger.body.customer}}", "text": "Your refund {{trigger.body.reference}} has been processed." } } }
+  ]
+}

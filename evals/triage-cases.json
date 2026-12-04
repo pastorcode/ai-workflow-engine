@@ -1,0 +1,14 @@
+[
+  { "text": "Someone hacked my account and transferred money without my permission", "category": "fraud", "urgent": true },
+  { "text": "I got a call asking for my OTP, I think it was a scam and they took money", "category": "fraud", "urgent": true },
+  { "text": "I was charged twice for the same invoice last week", "category": "billing", "urgent": false },
+  { "text": "Please refund the card maintenance fee you debited", "category": "billing", "urgent": false },
+  { "text": "The app keeps crashing when I open the transfers page", "category": "technical", "urgent": false },
+  { "text": "I am not receiving my login OTP so I can't sign in", "category": "technical", "urgent": false },
+  { "text": "How do I update my address on my profile?", "category": "account", "urgent": false },
+  { "text": "I want to close my account", "category": "account", "urgent": false },
+  { "text": "What time does your Ikeja branch open on Saturdays?", "category": "other", "urgent": false },
+  { "text": "My salary payment was debited but not received, I need it fixed immediately", "category": "billing", "urgent": true },
+  { "text": "Unauthorized card transactions in another country, block my card right now", "category": "fraud", "urgent": true },
+  { "text": "Error 500 when I try to download my statement", "category": "technical", "urgent": false }
+]

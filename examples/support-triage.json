@@ -1,0 +1,30 @@
+{
+  "name": "Support email triage",
+  "description": "Classify an inbound support message, alert the fraud desk immediately for fraud, otherwise create a ticket in the right queue.",
+  "trigger": { "type": "webhook" },
+  "steps": [
+    {
+      "id": "classify", "type": "llm",
+      "config": {
+        "prompt": "Classify this customer message for a fintech support team.\n<message>\nSubject: {{trigger.body.subject}}\n{{trigger.body.text}}\n</message>",
+        "schema": { "properties": {
+          "category": { "type": "string", "enum": ["fraud", "billing", "technical", "account", "other"] },
+          "urgent": { "type": "boolean" },
+          "summary": { "type": "string", "description": "One sentence for the agent" } } }
+      },
+      "next": "is_fraud"
+    },
+    { "id": "is_fraud", "type": "condition", "config": { "left": "{{steps.classify.output.category}}", "op": "eq", "right": "fraud", "onTrue": "page_fraud_desk", "onFalse": "create_ticket" } },
+    {
+      "id": "page_fraud_desk", "type": "http",
+      "config": { "method": "POST", "url": "http://localhost:3000/sandbox/inbox/fraud-desk", "headers": { "authorization": "Bearer {{secrets.CHAT_TOKEN}}" },
+                  "body": { "text": "Possible fraud from {{trigger.body.from}}: {{steps.classify.output.summary}}" } },
+      "retry": { "maxAttempts": 4, "backoffMs": 200 }
+    },
+    {
+      "id": "create_ticket", "type": "http",
+      "config": { "method": "POST", "url": "http://localhost:3000/sandbox/inbox/tickets",
+                  "body": { "queue": "{{steps.classify.output.category}}", "priority": "{{steps.classify.output.urgent}}", "from": "{{trigger.body.from}}", "summary": "{{steps.classify.output.summary}}" } }
+    }
+  ]
+}
